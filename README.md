@@ -1,99 +1,49 @@
-# Order Delivery Management
+# Delivery Management System
 
-A small C++17 desktop application for creating delivery orders, maintaining a courier list, assigning couriers, and tracking delivery stages. The graphical interface uses FLTK.
+Приложение для управления заказами и курьерами.
+4 основные вкладки: Orders, Couriers, Assignment/status, Delivered
 
-## Features
+Orders - управление заказами:
+В этом окне дается возможность создать новый заказ. Для этого предусмотрены 3 поля: Имя клиента, адрес доставки и содержимое заказа. Данные вводятся в ручную, после чего нужно нажать кнопку add order. После нажатия программа проверяет, что все поля заполнены, далее создает заказ с уникальным номером, после чего присваивает ему статус "в ожидании курьера". После этого заказ попадает во вкладку активных заказов , а поля ввода в текущем окне(Orders) отчищаются.
 
-- Create orders with a customer name, delivery address, and order contents.
-- View active orders separately from completed deliveries.
-- Add couriers and see whether each courier is available or busy.
-- Assign only an unassigned order to an available courier.
-- Keep a courier assigned to the same order until delivery is completed.
-- Prevent a courier from receiving a second active order.
-- Follow the status sequence: `Waiting for courier` -> `Courier assigned` -> `In transit` -> `Delivered`.
-- Move delivered orders to the separate `Delivered` tab. The courier becomes available again.
+Сouriers - управление курьерами:
+В данном окне предусмотрено добавление курьеров. Для добавление нужно ввести имя и нажать кнопку add courier. Каждому курьеру так же присваивается уникальный номер. Справа в окне отображается список: номер, имя и состояние курьера(свободен/занят). Состояние автоматически определяется в зависимости от того присвоен ли курьеру какой либо заказ.
 
-All data is kept in memory while the application is running. Closing the application clears the data. File storage, accounts, route planning, maps, and databases are intentionally outside this project's scope.
+Assignment/status - назначение и отслеживание:
+Основное окно приложения. В левой части предлагается выбрать заказ и назначить ему курьера, затем нажать кнопку assign courier. После нажатия курьер прекрепляется к заказу и получает статус "занят"(см Couriers), заказ же получает статус "курьер назначен", после чего и заказ, и курьер исчезают из списка доступных для назначения. Ниже выбирается статус доставки: в пути/доставлен. Перескочить эти этапы программа не позволяет
 
-## Requirements
+Delivered - завершенные заказы:
+Последнее окно это завершенные заказы. Заказы получившие статус Delivered исчезают из списка активных заказов в третьем окне и появляются здесь. Информация о заказе сохраняется в памяти программы. Курьер вновь получает статус свободен
 
-- Windows 11 (64-bit)
-- MinGW-w64 with `g++`, `gcc`, and `mingw32-make` available in `PATH`
-- CMake 3.20 or newer
-- Internet connection for the first configuration (FLTK is downloaded automatically)
 
-The project commands below use the MinGW-w64 installation at `C:\\mingw64\\bin`.
 
-## Build from Windows Command Prompt (`cmd`)
+В программной части используются три основных класса: Order, Courier, DeliverySystem, а так же отдельный класс для графического интерфейса.
+Структура проекта:
+DeliveryManagement/
+├── src/
+│   ├── model/
+│   │   ├── order.h
+│   │   ├── order.cpp
+│   │   ├── courier.h
+│   │   ├── courier.cpp
+│   │   ├── delivery_system.h
+│   │   └── delivery_system.cpp
+│   ├── ui/
+│   │   ├── main_window.h
+│   │   └── main_window.cpp
+│   └── main.cpp
+├── CMakeLists.txt
+├── Doxyfile
+├── configure.bat
+├── build.bat
+└── README.md
 
-Open `cmd`, change to the project directory, and run:
+В проекти используются следующие библиотеки и инструменты: FLTK 1.4.5(для графического интерфейса), Cmake(настройка и сборка), Doxygen(генерация документации)
 
-```bat
-configure.bat
-build.bat
-```
+Требования для сборки:
+Windows 10/11, MinGW-w64, Cmake, интернет для первичной загрузки FLTK
 
-Or run the commands directly:
-
-```bat
-cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_C_COMPILER=C:/mingw64/bin/gcc.exe -DCMAKE_CXX_COMPILER=C:/mingw64/bin/g++.exe
-cmake --build build --parallel
-```
-
-The first CMake configuration downloads the pinned FLTK 1.4.5 source archive and configures it as part of this build. No separate FLTK or Git installation is required. Later builds reuse the downloaded source in the `build` directory.
-
-If your CMake/MinGW distribution does not have a configured CA certificate store and the FLTK download fails with an SSL certificate error, download the CA bundle from <https://curl.se/ca/cacert.pem>, save it as `C:\\mingw64\\etc\\ssl\\cacert.pem`, then configure with:
-
-```bat
-cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_C_COMPILER=C:/mingw64/bin/gcc.exe -DCMAKE_CXX_COMPILER=C:/mingw64/bin/g++.exe -DCMAKE_TLS_CAINFO=C:/mingw64/etc/ssl/cacert.pem -DCMAKE_TLS_VERIFY=ON
-```
-
-Run the application:
-
-```bat
-build\\DeliveryManagement.exe
-```
-
-If CMake reports that it cannot find `mingw32-make`, check that it is available:
-
-```bat
-where mingw32-make
-```
-
-If you change compiler versions or compiler locations, delete the `build` directory before configuring again. CMake caches the compiler selected on the first configuration.
-
-## Generate API documentation
-
-Doxygen is optional and is not required to build or run the application. If Doxygen is installed, run:
-
-```bat
-cmake --build build --target project_docs
-```
-
-Generated HTML documentation is placed in `docs/html`.
-
-## Project structure
-
-```text
-DeliveryManagement_FLTK/
-|-- CMakeLists.txt
-|-- Doxyfile
-|-- README.md
-|-- configure.bat
-|-- build.bat
-|-- src/
-|   |-- main.cpp
-|   |-- model/
-|   |   |-- order.h / order.cpp
-|   |   |-- courier.h / courier.cpp
-|   |   `-- delivery_system.h / delivery_system.cpp
-|   `-- ui/
-|       `-- main_window.h / main_window.cpp
-`-- docs/
-```
-
-## Design notes
-
-The model is separated from the FLTK interface. `Order` and `Courier` represent the main domain objects. `DeliverySystem` owns their collections and enforces assignment availability and valid status transitions. The interface calls these operations and refreshes the displayed lists.
-
-The implementation uses namespaces, separate header/source files, private data members, constructors with initializer lists, const getters, `std::vector`, and standard algorithms. No design pattern is introduced because the current requirements do not need one.
+Сборка и запуск:
+1) cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DCMAKE_TLS_CAINFO=C:/mingw64/etc/ssl/cacert.pem -DCMAKE_TLS_VERIFY=ON
+2) cmake --build build
+3) build\DeliveryManagement.exe
