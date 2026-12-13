@@ -44,6 +44,9 @@ DeliveryManagement/
 Windows 10/11, MinGW-w64, Cmake, интернет для первичной загрузки FLTK
 
 Сборка и запуск:
-1) cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DCMAKE_TLS_CAINFO=C:/mingw64/etc/ssl/cacert.pem -DCMAKE_TLS_VERIFY=ON
+1) cmake -S . -B build -G "MinGW Makefiles"
 2) cmake --build build
-3) build\DeliveryManagement.exe
+3) .\DeliveryManagement.exe либо двойным щелчком по exe файлу в корневой директории
+
+Тесты:
+ctest --test-dir build --output-on-failure

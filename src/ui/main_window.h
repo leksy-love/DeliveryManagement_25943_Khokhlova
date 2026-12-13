@@ -14,9 +14,14 @@
 
 namespace delivery {
 
+/**
+ * @brief Main window with tabs for orders and couriers.
+ */
 class MainWindow {
 public:
+    /** @brief Create the main application window. */
     MainWindow();
+    /** @brief Show the application window. */
     void show();
 
 private:
@@ -25,14 +30,23 @@ private:
     static void assignCourierCallback(Fl_Widget*, void* data);
     static void updateStatusCallback(Fl_Widget*, void* data);
 
+    /** @brief Add order from input fields. */
     void addOrder();
+    /** @brief Add courier from input field. */
     void addCourier();
+    /** @brief Assign selected courier to selected order. */
     void assignCourier();
+    /** @brief Update status of selected order. */
     void updateStatus();
+    /** @brief Update all lists and controls. */
     void refreshAll();
+    /** @brief Update orders list. */
     void refreshOrders();
+    /** @brief Update couriers list. */
     void refreshCouriers();
+    /** @brief Update assignment controls and active orders. */
     void refreshAssignmentControls();
+    /** @brief Update list of delivered orders. */
     void refreshDeliveredOrders();
 
     DeliverySystem system_;

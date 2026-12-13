@@ -5,11 +5,21 @@
 
 namespace delivery {
 
+/**
+ * @brief Store basic courier data.
+ */
 class Courier {
 public:
+    /**
+     * @brief Make a courier with ID and name.
+     * @param id Courier ID.
+     * @param name Courier name.
+     */
     Courier(int id, const std::string& name);
 
+    /** @brief Get courier ID. */
     int getId() const;
+    /** @brief Get courier name. */
     const std::string& getName() const;
 
 private:

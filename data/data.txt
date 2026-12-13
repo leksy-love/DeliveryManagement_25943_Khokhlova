@@ -1,0 +1,5 @@
+DELIVERY_DATA_V1
+1
+1 "Demo courier"
+1
+1 "Demo customer" "Demo street, 1" "Demo parcel" 0 -1
