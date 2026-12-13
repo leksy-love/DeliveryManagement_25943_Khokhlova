@@ -27,18 +27,28 @@ DeliveryManagement/
 │   │   ├── courier.h
 │   │   ├── courier.cpp
 │   │   ├── delivery_system.h
-│   │   └── delivery_system.cpp
+│   │   ├── delivery_system.cpp
+│   │   ├── storage.h
+│   │   └── storage.cpp
 │   ├── ui/
 │   │   ├── main_window.h
 │   │   └── main_window.cpp
-│   └── main.cpp
+│   ├── main.cpp
+│   └── mainpage.dox
+├── tests/
+│   └── test_delivery_management.cpp
+├── data/
+│   └── demo_data.txt
+├── .github/
+│   └── workflows/
+│       └── doxygen.yml
 ├── CMakeLists.txt
 ├── Doxyfile
 ├── configure.bat
 ├── build.bat
 └── README.md
 
-В проекти используются следующие библиотеки и инструменты: FLTK 1.4.5(для графического интерфейса), Cmake(настройка и сборка), Doxygen(генерация документации)
+В проекти используются следующие библиотеки и инструменты: FLTK 1.4.5(для графического интерфейса),GoogleTest 1.15.2 (для автоматического тестирования), Cmake(настройка и сборка), Doxygen(генерация документации)
 
 Требования для сборки:
 Windows 10/11, MinGW-w64, Cmake, интернет для первичной загрузки FLTK
