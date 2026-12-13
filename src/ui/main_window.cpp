@@ -12,14 +12,14 @@
 namespace delivery {
 namespace {
 
-/** @brief Add a text label to the window. */
+/** @brief Creates a left-aligned bold label. @param x Horizontal position. @param y Vertical position. @param w Label width. @param text Text shown in the label. */
 void addSectionLabel(int x, int y, int w, const char* text) {
     Fl_Box* label = new Fl_Box(x, y, w, 22, text);
     label->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
     label->labelfont(FL_BOLD);
 }
 
-/** @brief Make one text line with order information. */
+/** @brief Makes a display line with order data and courier ID. @param order Order to show. @return Formatted text for the browser. */
 std::string orderLine(const Order& order) {
     std::ostringstream stream;
     stream << "#" << order.getId() << "  |  " << order.getCustomerName()
@@ -33,7 +33,7 @@ std::string orderLine(const Order& order) {
     return stream.str();
 }
 
-/** @brief Get IDs of orders that wait for a courier. */
+/** @brief Collects IDs of orders waiting without a courier. @param system System to check. @return IDs of orders that can be assigned. */
 std::vector<int> assignableOrderIds(const DeliverySystem& system) {
     std::vector<int> ids;
 
@@ -47,7 +47,7 @@ std::vector<int> assignableOrderIds(const DeliverySystem& system) {
     return ids;
 }
 
-/** @brief Get IDs of couriers that are free. */
+/** @brief Collects IDs of couriers that can take an order. @param system System to check. @return IDs of available couriers. */
 std::vector<int> availableCourierIds(const DeliverySystem& system) {
     std::vector<int> ids;
 
@@ -60,7 +60,7 @@ std::vector<int> availableCourierIds(const DeliverySystem& system) {
     return ids;
 }
 
-/** @brief Get IDs of orders with an assigned courier. */
+/** @brief Collects IDs of assigned orders that are not delivered. @param system System to check. @return IDs of active assigned orders. */
 std::vector<int> activeOrderIds(const DeliverySystem& system) {
     std::vector<int> ids;
 
@@ -74,7 +74,7 @@ std::vector<int> activeOrderIds(const DeliverySystem& system) {
     return ids;
 }
 
-/** @brief Find order in system by ID. */
+/** @brief Finds an order for the interface. @param system System to search. @param id Order ID. @return Pointer to the order, or nullptr if missing. */
 const Order* findOrderById(const DeliverySystem& system, int id) {
     for (const Order& order : system.getOrders()) {
         if (order.getId() == id) {
@@ -87,7 +87,6 @@ const Order* findOrderById(const DeliverySystem& system, int id) {
 
 } // namespace
 
-/** @brief Create window, load data and make interface. */
 MainWindow::MainWindow()
     : window_(new Fl_Window(1120, 760, "Order Delivery Management")),
       customerInput_(nullptr),
@@ -231,33 +230,27 @@ MainWindow::MainWindow()
     refreshAll();
 }
 
-/** @brief Show main window. */
 void MainWindow::show() {
     window_->show();
 }
 
-/** @brief Button callback for adding an order. */
 void MainWindow::addOrderCallback(Fl_Widget*, void* data) {
     static_cast<MainWindow*>(data)->addOrder();
 }
 
-/** @brief Button callback for adding a courier. */
 void MainWindow::addCourierCallback(Fl_Widget*, void* data) {
     static_cast<MainWindow*>(data)->addCourier();
 }
 
-/** @brief Button callback for courier assignment. */
 void MainWindow::assignCourierCallback(Fl_Widget*, void* data) {
     static_cast<MainWindow*>(data)->assignCourier();
 }
 
-/** @brief Button callback for status update. */
 void MainWindow::updateStatusCallback(Fl_Widget*, void* data) {
     static_cast<MainWindow*>(data)->updateStatus();
 }
 
 // Добавление заказа
-/** @brief Read fields and add a new order. */
 void MainWindow::addOrder() {
     const std::string customer = customerInput_->value();
     const std::string address = addressInput_->value();
@@ -283,7 +276,6 @@ void MainWindow::addOrder() {
 }
 
 // Добавление курьера
-/** @brief Read field and add a new courier. */
 void MainWindow::addCourier() {
     const std::string name = courierNameInput_->value();
 
@@ -303,7 +295,6 @@ void MainWindow::addCourier() {
 }
 
 // Назначение курьера
-/** @brief Assign selected courier to selected order. */
 void MainWindow::assignCourier() {
     const int orderIndex = orderChoice_->value();
     const int courierIndex = courierChoice_->value();
@@ -336,7 +327,6 @@ void MainWindow::assignCourier() {
 }
 
 // Изменение статуса заказа
-/** @brief Set next status for selected order. */
 void MainWindow::updateStatus() {
     const int orderIndex = statusOrderChoice_->value();
     const int statusIndex = statusChoice_->value();
@@ -376,7 +366,6 @@ void MainWindow::updateStatus() {
 }
 
 // Обновление всех элементов интерфейса
-/** @brief Refresh all interface lists. */
 void MainWindow::refreshAll() {
     refreshOrders();
     refreshCouriers();
@@ -385,7 +374,6 @@ void MainWindow::refreshAll() {
 }
 
 // Обновление списка заказов
-/** @brief Show orders that are not delivered. */
 void MainWindow::refreshOrders() {
     ordersBrowser_->clear();
 
@@ -397,7 +385,6 @@ void MainWindow::refreshOrders() {
 }
 
 // Обновление списка курьеров
-/** @brief Show couriers and their free or busy state. */
 void MainWindow::refreshCouriers() {
     couriersBrowser_->clear();
 
@@ -416,7 +403,6 @@ void MainWindow::refreshCouriers() {
 }
 
 // Обновление элементов назначения курьеров
-/** @brief Update order and courier selection lists. */
 void MainWindow::refreshAssignmentControls() {
     orderChoice_->clear();
     courierChoice_->clear();
@@ -487,7 +473,6 @@ void MainWindow::refreshAssignmentControls() {
 }
 
 // Обновление списка доставленных заказов
-/** @brief Show only delivered orders. */
 void MainWindow::refreshDeliveredOrders() {
     deliveredBrowser_->clear();
 

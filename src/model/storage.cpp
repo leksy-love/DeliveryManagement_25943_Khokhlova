@@ -9,7 +9,6 @@
 
 namespace delivery {
 
-/** @brief Make and return path for user data file. */
 std::string Storage::userDataPath() {
 #ifdef _WIN32
     const char* base = std::getenv("APPDATA");
@@ -25,7 +24,6 @@ std::string Storage::userDataPath() {
     return (dir / "user_data.txt").string();
 }
 
-/** @brief Write all system data to file. */
 bool Storage::save(
     const std::string& path,
     const DeliverySystem& system
@@ -87,7 +85,6 @@ bool Storage::save(
     }
 }
 
-/** @brief Read data and put it into the system. */
 bool Storage::load(
     const std::string& path,
     DeliverySystem& system

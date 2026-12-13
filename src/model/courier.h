@@ -1,32 +1,25 @@
 #ifndef DELIVERY_COURIER_H
 #define DELIVERY_COURIER_H
-
 #include <string>
-
 namespace delivery {
-
-/**
- * @brief Store basic courier data.
+/** @brief Stores basic information about one courier.
+ * The class keeps the courier ID and name. DeliverySystem uses this data
+ * to find couriers and check if they can take a new order.
  */
 class Courier {
 public:
-    /**
-     * @brief Make a courier with ID and name.
-     * @param id Courier ID.
-     * @param name Courier name.
+    /** @brief Creates a courier.
+     * @param id Unique ID of the courier.
+     * @param name Name of the courier.
      */
     Courier(int id, const std::string& name);
-
-    /** @brief Get courier ID. */
+    /** @brief Gets the courier ID. @return ID of this courier. */
     int getId() const;
-    /** @brief Get courier name. */
+    /** @brief Gets the courier name. @return Name of this courier. */
     const std::string& getName() const;
-
 private:
-    int id_;
-    std::string name_;
+    int id_; /**< Unique ID of the courier. */
+    std::string name_; /**< Name of the courier. */
 };
-
-} // namespace delivery
-
-#endif // DELIVERY_COURIER_H
+}
+#endif

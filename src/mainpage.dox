@@ -1,0 +1,26 @@
+/**
+@mainpage Order Delivery Management
+
+@section purpose Project purpose
+Order Delivery Management is a desktop application for keeping delivery orders and courier information.
+The user can add orders and couriers, assign a free courier, change order status and view completed deliveries.
+
+@section classes Main classes
+- @ref delivery::Order stores information about one delivery order.
+- @ref delivery::Courier stores information about one courier.
+- @ref delivery::DeliverySystem manages orders, couriers and delivery rules.
+- @ref delivery::Storage saves data to a file and loads it when the application starts.
+- @ref delivery::MainWindow creates the FLTK interface and handles user actions.
+
+@section workflow Delivery workflow
+A new order starts with WaitingForCourier status. After a free courier is assigned, it becomes CourierAssigned.
+The next statuses are InTransit and Delivered. A courier cannot have two active orders.
+After an order is delivered, the courier can take another order.
+
+@section data Data storage
+The application uses a local user data file with the DELIVERY_DATA_V1 format.
+At startup it first tries to load user data. If this fails, it tries data/demo_data.txt.
+
+@section tests Tests
+The project contains GoogleTest tests for delivery rules and file storage.
+*/

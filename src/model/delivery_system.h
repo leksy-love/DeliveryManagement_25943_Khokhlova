@@ -1,78 +1,77 @@
 #ifndef DELIVERY_SYSTEM_H
 #define DELIVERY_SYSTEM_H
-
 #include "courier.h"
 #include "order.h"
-
 #include <string>
 #include <vector>
-
 namespace delivery {
-
-/**
- * @brief Main class for orders and couriers.
+/** @brief Manages all orders, couriers and delivery rules.
+ * This is the main part of the application logic. It creates orders and
+ * couriers, assigns free couriers and checks changes of order status.
  */
 class DeliverySystem {
 public:
-    /** @brief Create empty delivery system. */
+    /** @brief Creates an empty system. Both next ID values start at 1. */
     DeliverySystem();
-
-    /**
-     * @brief Add new order to the system.
-     * @param customerName Customer name.
-     * @param address Delivery address.
-     * @param contents Order contents.
-     * @return New order ID.
+    /** @brief Adds a new order to the system.
+     * The new order gets an ID and starts in WaitingForCourier status.
+     * @param customerName Name of the customer.
+     * @param address Address for delivery.
+     * @param contents Description of the ordered items.
+     * @return ID of the new order.
      */
     int addOrder(const std::string& customerName, const std::string& address,
                  const std::string& contents);
-    /**
-     * @brief Add new courier to the system.
-     * @param name Courier name.
-     * @return New courier ID.
+    /** @brief Adds a new courier to the system.
+     * @param name Name of the new courier.
+     * @return ID of the new courier.
      */
     int addCourier(const std::string& name);
-
-    /**
-     * @brief Give a courier to an order.
-     * A courier can have only one active order. An order can be assigned one time.
-     * @param orderId Order ID.
-     * @param courierId Courier ID.
-     * @return True if assignment was done.
+    /** @brief Assigns a courier to an order.
+     * The order must be waiting and have no courier. The courier must exist
+     * and must not have another active order.
+     * @param orderId ID of the order.
+     * @param courierId ID of the courier.
+     * @return true if assignment succeeds; false if it is not allowed.
      */
     bool assignCourier(int orderId, int courierId);
-
-    /**
-     * @brief Change order status.
-     * Status must go from assigned to in transit, then delivered.
-     * @param orderId Order ID.
+    /** @brief Changes the status of an order.
+     * Allowed steps are CourierAssigned to InTransit and InTransit to Delivered.
+     * @param orderId ID of the order.
      * @param status New status.
-     * @return True if status was changed.
+     * @return true if changed; false if the order is missing or step is invalid.
      */
     bool updateOrderStatus(int orderId, OrderStatus status);
-
-    /**
-     * @brief Check if courier can take a new order.
-     * @param courierId Courier ID.
-     * @return True if courier is available.
+    /** @brief Checks if a courier can take a new order.
+     * A courier must exist and have no order that is not delivered.
+     * @param courierId ID of the courier.
+     * @return true if the courier is available.
      */
     bool isCourierAvailable(int courierId) const;
-    /** @brief Get all orders. */
+    /** @brief Gets all orders. @return Constant reference to the order list. */
     const std::vector<Order>& getOrders() const;
-    /** @brief Get all couriers. */
+    /** @brief Gets all couriers. @return Constant reference to the courier list. */
     const std::vector<Courier>& getCouriers() const;
-
 private:
+    /** @brief Finds an order that can be changed.
+     * @param orderId ID of the order.
+     * @return Pointer to the order, or nullptr if not found.
+     */
     Order* findOrder(int orderId);
+    /** @brief Finds an order for read-only access.
+     * @param orderId ID of the order.
+     * @return Constant pointer to the order, or nullptr if not found.
+     */
     const Order* findOrder(int orderId) const;
+    /** @brief Finds a courier by ID.
+     * @param courierId ID of the courier.
+     * @return Constant pointer to the courier, or nullptr if not found.
+     */
     const Courier* findCourier(int courierId) const;
-
-    std::vector<Order> orders_;
-    std::vector<Courier> couriers_;
-    int nextOrderId_;
-    int nextCourierId_;
+    std::vector<Order> orders_; /**< All orders in the system. */
+    std::vector<Courier> couriers_; /**< All couriers in the system. */
+    int nextOrderId_; /**< ID for the next new order. */
+    int nextCourierId_; /**< ID for the next new courier. */
 };
-
-} // namespace delivery
-
-#endif // DELIVERY_SYSTEM_H
+}
+#endif
