@@ -44,8 +44,6 @@ DeliveryManagement/
 │       └── doxygen.yml
 ├── CMakeLists.txt
 ├── Doxyfile
-├── configure.bat
-├── build.bat
 └── README.md
 
 В проекти используются следующие библиотеки и инструменты: FLTK 1.4.5(для графического интерфейса),GoogleTest 1.15.2 (для автоматического тестирования), Cmake(настройка и сборка), Doxygen(генерация документации)
