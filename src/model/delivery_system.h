@@ -2,6 +2,7 @@
 #define DELIVERY_SYSTEM_H
 #include "courier.h"
 #include "order.h"
+#include <memory>
 #include <string>
 #include <vector>
 namespace delivery {
@@ -24,9 +25,11 @@ public:
                  const std::string& contents);
     /** @brief Adds a new courier to the system.
      * @param name Name of the new courier.
+     * @param type Transport type used to create the derived courier object.
      * @return ID of the new courier.
      */
-    int addCourier(const std::string& name);
+    int addCourier(const std::string& name,
+                   CourierType type = CourierType::Bicycle);
     /** @brief Assigns a courier to an order.
      * The order must be waiting and have no courier. The courier must exist
      * and must not have another active order.
@@ -50,8 +53,10 @@ public:
     bool isCourierAvailable(int courierId) const;
     /** @brief Gets all orders. @return Constant reference to the order list. */
     const std::vector<Order>& getOrders() const;
-    /** @brief Gets all couriers. @return Constant reference to the courier list. */
-    const std::vector<Courier>& getCouriers() const;
+    /** @brief Gets all couriers.
+     * @return Constant reference to polymorphic courier pointers.
+     */
+    const std::vector<std::shared_ptr<Courier>>& getCouriers() const;
 private:
     /** @brief Finds an order that can be changed.
      * @param orderId ID of the order.
@@ -69,7 +74,7 @@ private:
      */
     const Courier* findCourier(int courierId) const;
     std::vector<Order> orders_; /**< All orders in the system. */
-    std::vector<Courier> couriers_; /**< All couriers in the system. */
+    std::vector<std::shared_ptr<Courier>> couriers_; /**< Polymorphic courier objects. */
     int nextOrderId_; /**< ID for the next new order. */
     int nextCourierId_; /**< ID for the next new courier. */
 };

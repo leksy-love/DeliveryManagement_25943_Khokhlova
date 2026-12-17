@@ -44,6 +44,12 @@ set_target_properties(DeliveryManagement PROPERTIES
 )
 
 target_include_directories(DeliveryManagement PRIVATE src)
+file(TO_CMAKE_PATH "${CMAKE_SOURCE_DIR}/data" DELIVERY_DATA_DIRECTORY_PATH)
+file(TO_CMAKE_PATH "${CMAKE_SOURCE_DIR}/data/demo_data.txt" DELIVERY_DEMO_DATA_FILE_PATH)
+target_compile_definitions(DeliveryManagement PRIVATE
+    DELIVERY_DATA_DIRECTORY=\"${DELIVERY_DATA_DIRECTORY_PATH}\"
+    DELIVERY_DEMO_DATA_FILE=\"${DELIVERY_DEMO_DATA_FILE_PATH}\"
+)
 
 target_link_libraries(DeliveryManagement PRIVATE fltk::fltk)
 
@@ -78,6 +84,10 @@ add_executable(DeliveryManagementTests
 )
 
 target_include_directories(DeliveryManagementTests PRIVATE src)
+target_compile_definitions(DeliveryManagementTests PRIVATE
+    DELIVERY_DATA_DIRECTORY=\"${DELIVERY_DATA_DIRECTORY_PATH}\"
+    DELIVERY_DEMO_DATA_FILE=\"${DELIVERY_DEMO_DATA_FILE_PATH}\"
+)
 
 target_link_libraries(DeliveryManagementTests PRIVATE
     GTest::gtest_main

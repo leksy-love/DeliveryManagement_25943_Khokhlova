@@ -2,4 +2,9 @@ build/
 docs/html/
 docs/latex/
 
+cmake-build-*/
+
+data/user_data.txt
+data/demo_session.txt
+*.tmp
 

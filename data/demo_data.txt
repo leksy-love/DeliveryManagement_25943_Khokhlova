@@ -1,0 +1,11 @@
+DELIVERY_DATA_V2
+3
+1 "Alex Driver" 0
+2 "Maria Cyclist" 1
+3 "Pavel Walker" 2
+5
+1 "Anna Smirnova" "Lenina Street, 12" "Documents" 0 -1
+2 "Ivan Petrov" "Central Avenue, 8" "Electronics parcel" 1 1
+3 "Elena Volkova" "Park Street, 25" "Books" 2 2
+4 "Sergey Orlov" "River Road, 4" "Groceries" 3 3
+5 "Olga Sokolova" "School Lane, 17" "Flower delivery" 0 -1

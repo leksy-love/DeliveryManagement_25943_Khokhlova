@@ -40,6 +40,36 @@ TEST_F(DeliverySystemTest, AddsOrdersAndCouriers) {
     );
 }
 
+TEST_F(DeliverySystemTest, CreatesDifferentCourierTypesAndUsesPolymorphism) {
+    const int carId = system.addCourier("Car driver", CourierType::Car);
+    const int bikeId = system.addCourier("Cyclist", CourierType::Bicycle);
+    const int footId = system.addCourier("Walker", CourierType::Foot);
+
+    ASSERT_EQ(system.getCouriers().size(), 3U);
+
+    const Courier* car = system.getCouriers()[0].get();
+    const Courier* bike = system.getCouriers()[1].get();
+    const Courier* foot = system.getCouriers()[2].get();
+
+    ASSERT_NE(car, nullptr);
+    ASSERT_NE(bike, nullptr);
+    ASSERT_NE(foot, nullptr);
+
+    EXPECT_EQ(car->getId(), carId);
+    EXPECT_EQ(bike->getId(), bikeId);
+    EXPECT_EQ(foot->getId(), footId);
+
+    EXPECT_STREQ(car->getTypeName(), "Car");
+    EXPECT_STREQ(bike->getTypeName(), "Bicycle");
+    EXPECT_STREQ(foot->getTypeName(), "On foot");
+
+    // All objects are accessed through Courier, but virtual dispatch
+    // selects the implementation belonging to the actual derived type.
+    EXPECT_DOUBLE_EQ(car->calculateDeliveryTime(10.0), 15.0);
+    EXPECT_DOUBLE_EQ(bike->calculateDeliveryTime(10.0), 40.0);
+    EXPECT_DOUBLE_EQ(foot->calculateDeliveryTime(10.0), 120.0);
+}
+
 TEST_F(DeliverySystemTest, AssignsCourierToOrder) {
     int orderId = system.addOrder(
         "Ivan Ivanov", "Lenina 10", "Pizza"
@@ -224,7 +254,7 @@ TEST_F(StorageTest, SavesAndLoadsData) {
     ASSERT_EQ(loaded.getOrders().size(), 1);
 
     EXPECT_EQ(
-        loaded.getCouriers()[0].getName(),
+        loaded.getCouriers()[0]->getName(),
         "Petr Petrov"
     );
 
@@ -287,6 +317,54 @@ TEST_F(StorageTest, LoadsDeliveredOrderCorrectly) {
     );
 
     EXPECT_TRUE(loaded.isCourierAvailable(courierId));
+}
+
+TEST_F(StorageTest, SavesAndLoadsCourierTypes) {
+    DeliverySystem original;
+    original.addCourier("Driver", CourierType::Car);
+    original.addCourier("Cyclist", CourierType::Bicycle);
+    original.addCourier("Walker", CourierType::Foot);
+
+    ASSERT_TRUE(Storage::save(filePath(), original));
+
+    DeliverySystem loaded;
+    ASSERT_TRUE(Storage::load(filePath(), loaded));
+    ASSERT_EQ(loaded.getCouriers().size(), 3U);
+
+    EXPECT_EQ(loaded.getCouriers()[0]->getType(), CourierType::Car);
+    EXPECT_EQ(loaded.getCouriers()[1]->getType(), CourierType::Bicycle);
+    EXPECT_EQ(loaded.getCouriers()[2]->getType(), CourierType::Foot);
+}
+
+TEST_F(StorageTest, LoadsLegacyV1CourierAsBicycle) {
+    {
+        std::ofstream file(filePath());
+        file << "DELIVERY_DATA_V1\n"
+             << "1\n"
+             << "1 \"Legacy courier\"\n"
+             << "0\n";
+    }
+
+    DeliverySystem loaded;
+    ASSERT_TRUE(Storage::load(filePath(), loaded));
+    ASSERT_EQ(loaded.getCouriers().size(), 1U);
+    EXPECT_EQ(loaded.getCouriers()[0]->getType(), CourierType::Bicycle);
+}
+
+
+TEST_F(StorageTest, BundledDemoFixtureContainsUsableSampleData) {
+    DeliverySystem demo;
+    ASSERT_TRUE(Storage::load(Storage::bundledDemoDataPath(), demo));
+
+    ASSERT_EQ(demo.getCouriers().size(), 3U);
+    ASSERT_EQ(demo.getOrders().size(), 5U);
+    EXPECT_EQ(demo.getCouriers()[0]->getType(), CourierType::Car);
+    EXPECT_EQ(demo.getCouriers()[1]->getType(), CourierType::Bicycle);
+    EXPECT_EQ(demo.getCouriers()[2]->getType(), CourierType::Foot);
+    EXPECT_EQ(demo.getOrders()[0].getStatus(), OrderStatus::WaitingForCourier);
+    EXPECT_EQ(demo.getOrders()[1].getStatus(), OrderStatus::CourierAssigned);
+    EXPECT_EQ(demo.getOrders()[2].getStatus(), OrderStatus::InTransit);
+    EXPECT_EQ(demo.getOrders()[3].getStatus(), OrderStatus::Delivered);
 }
 
 TEST_F(StorageTest, ReturnsFalseForMissingFile) {

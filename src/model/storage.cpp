@@ -1,6 +1,5 @@
 #include "storage.h"
 
-#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iomanip>
@@ -9,19 +8,34 @@
 
 namespace delivery {
 
-std::string Storage::userDataPath() {
-#ifdef _WIN32
-    const char* base = std::getenv("APPDATA");
-    std::filesystem::path dir = base ? base : ".";
-    dir /= "DeliveryManagement";
-#else
-    const char* base = std::getenv("HOME");
-    std::filesystem::path dir = base ? base : ".";
-    dir /= ".local/share/DeliveryManagement";
-#endif
+namespace {
 
+std::filesystem::path projectDataDirectory() {
+#ifdef DELIVERY_DATA_DIRECTORY
+    const std::filesystem::path dir = DELIVERY_DATA_DIRECTORY;
+#else
+    const std::filesystem::path dir = "data";
+#endif
     std::filesystem::create_directories(dir);
-    return (dir / "user_data.txt").string();
+    return dir;
+}
+
+} // namespace
+
+std::string Storage::userDataPath() {
+    return (projectDataDirectory() / "user_data.txt").string();
+}
+
+std::string Storage::demoDataPath() {
+    return (projectDataDirectory() / "demo_session.txt").string();
+}
+
+std::string Storage::bundledDemoDataPath() {
+#ifdef DELIVERY_DEMO_DATA_FILE
+    return DELIVERY_DEMO_DATA_FILE;
+#else
+    return (projectDataDirectory() / "demo_data.txt").string();
+#endif
 }
 
 bool Storage::save(
@@ -43,13 +57,15 @@ bool Storage::save(
 
         if (!out) return false;
 
-        out << "DELIVERY_DATA_V1\n";
+        out << "DELIVERY_DATA_V2\n";
 
         out << system.getCouriers().size() << '\n';
 
-        for (const Courier& c : system.getCouriers()) {
-            out << c.getId() << ' '
-                << std::quoted(c.getName()) << '\n';
+        for (const auto& courier : system.getCouriers()) {
+            if (!courier) return false;
+            out << courier->getId() << ' '
+                << std::quoted(courier->getName()) << ' '
+                << static_cast<int>(courier->getType()) << '\n';
         }
 
         out << system.getOrders().size() << '\n';
@@ -95,8 +111,12 @@ bool Storage::load(
 
     std::string header;
 
-    if (!std::getline(in, header) ||
-        header != "DELIVERY_DATA_V1") {
+    if (!std::getline(in, header)) {
+        return false;
+    }
+    const bool version1 = header == "DELIVERY_DATA_V1";
+    const bool version2 = header == "DELIVERY_DATA_V2";
+    if (!version1 && !version2) {
         return false;
     }
 
@@ -111,14 +131,19 @@ bool Storage::load(
 
     for (std::size_t i = 0; i < courierCount; ++i) {
         int id;
+        int typeValue = static_cast<int>(CourierType::Bicycle);
         std::string name;
 
         if (!(in >> id >> std::quoted(name)) ||
-            id <= 0 || name.empty()) {
+            (version2 && !(in >> typeValue)) ||
+            id <= 0 || name.empty() ||
+            typeValue < static_cast<int>(CourierType::Car) ||
+            typeValue > static_cast<int>(CourierType::Foot)) {
             return false;
         }
 
-        if (loaded.addCourier(name) != id) {
+        const CourierType type = static_cast<CourierType>(typeValue);
+        if (loaded.addCourier(name, type) != id) {
             return false;
         }
     }

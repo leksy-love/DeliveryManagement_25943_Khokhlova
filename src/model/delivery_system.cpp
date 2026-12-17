@@ -13,9 +13,24 @@ int DeliverySystem::addOrder(const std::string& customerName, const std::string&
     return id;
 }
 
-int DeliverySystem::addCourier(const std::string& name) {
+int DeliverySystem::addCourier(const std::string& name, CourierType type) {
     const int id = nextCourierId_++;
-    couriers_.emplace_back(id, name);
+
+    // Store derived objects through shared pointers to preserve their dynamic type.
+    switch (type) {
+    case CourierType::Car:
+        couriers_.push_back(std::make_shared<CarCourier>(id, name));
+        break;
+    case CourierType::Bicycle:
+        couriers_.push_back(std::make_shared<BikeCourier>(id, name));
+        break;
+    case CourierType::Foot:
+        couriers_.push_back(std::make_shared<FootCourier>(id, name));
+        break;
+    default:
+        couriers_.push_back(std::make_shared<BikeCourier>(id, name));
+        break;
+    }
     return id;
 }
 
@@ -33,8 +48,10 @@ const Order* DeliverySystem::findOrder(int orderId) const {
 
 const Courier* DeliverySystem::findCourier(int courierId) const {
     const auto it = std::find_if(couriers_.begin(), couriers_.end(),
-        [courierId](const Courier& courier) { return courier.getId() == courierId; });
-    return it == couriers_.end() ? nullptr : &(*it);
+        [courierId](const std::shared_ptr<Courier>& courier) {
+            return courier && courier->getId() == courierId;
+        });
+    return it == couriers_.end() ? nullptr : it->get();
 }
 
 bool DeliverySystem::isCourierAvailable(int courierId) const {
@@ -82,6 +99,8 @@ bool DeliverySystem::updateOrderStatus(int orderId, OrderStatus status) {
 }
 
 const std::vector<Order>& DeliverySystem::getOrders() const { return orders_; }
-const std::vector<Courier>& DeliverySystem::getCouriers() const { return couriers_; }
+const std::vector<std::shared_ptr<Courier>>& DeliverySystem::getCouriers() const {
+    return couriers_;
+}
 
 } // namespace delivery

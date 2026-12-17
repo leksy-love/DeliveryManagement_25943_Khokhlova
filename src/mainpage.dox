@@ -1,26 +1,136 @@
 /**
-@mainpage Order Delivery Management
-
-@section purpose Project purpose
-Order Delivery Management is a desktop application for keeping delivery orders and courier information.
-The user can add orders and couriers, assign a free courier, change order status and view completed deliveries.
-
-@section classes Main classes
-- @ref delivery::Order stores information about one delivery order.
-- @ref delivery::Courier stores information about one courier.
-- @ref delivery::DeliverySystem manages orders, couriers and delivery rules.
-- @ref delivery::Storage saves data to a file and loads it when the application starts.
-- @ref delivery::MainWindow creates the FLTK interface and handles user actions.
-
-@section workflow Delivery workflow
-A new order starts with WaitingForCourier status. After a free courier is assigned, it becomes CourierAssigned.
-The next statuses are InTransit and Delivered. A courier cannot have two active orders.
-After an order is delivered, the courier can take another order.
-
-@section data Data storage
-The application uses a local user data file with the DELIVERY_DATA_V1 format.
-At startup it first tries to load user data. If this fails, it tries data/demo_data.txt.
-
-@section tests Tests
-The project contains GoogleTest tests for delivery rules and file storage.
-*/
+ * @mainpage Delivery Management System
+ *
+ * @section intro Introduction
+ *
+ * Delivery Management System is an application for managing delivery orders
+ * and couriers. It provides a graphical user interface for creating orders,
+ * adding couriers, assigning couriers to orders, and tracking delivery
+ * progress.
+ *
+ * The main application window contains four tabs:
+ * Orders, Couriers, Assignment/status, and Delivered.
+ *
+ * @section architecture Architecture
+ *
+ * The application uses an object-oriented design. Its main components are:
+ *
+ * - Order — represents a delivery order and stores its customer details,
+ *   contents, current status, and assigned courier ID.
+ * - Courier — an abstract base class that stores common courier information
+ *   and defines the interface for delivery-time estimation.
+ * - CarCourier — represents a courier who delivers by car.
+ * - BikeCourier — represents a courier who delivers by bicycle.
+ * - FootCourier — represents a courier who delivers on foot.
+ * - DeliverySystem — manages orders and couriers and enforces delivery rules.
+ * - Storage — saves application data to files and loads it when required.
+ * - MainWindow — creates and controls the FLTK graphical user interface.
+ *
+ * @section polymorphism Inheritance and Polymorphism
+ *
+ * CarCourier, BikeCourier, and FootCourier are derived from the abstract
+ * Courier class. Each derived class implements the delivery-time calculation
+ * for its transport type. The assumed average speeds are 40 km/h for a car,
+ * 15 km/h for a bicycle, and 5 km/h for walking.
+ *
+ * This design allows the application to work with different courier types
+ * through the common Courier interface.
+ *
+ * @section workflow Delivery Workflow
+ *
+ * @subsection orders_tab Orders — Order Management
+ *
+ * The Orders tab allows the user to create a delivery order. The user enters
+ * the customer name, delivery address, and order contents, then selects
+ * Add order. The application checks that all required fields are filled in.
+ * If the input is valid, it creates an order with a unique ID and the
+ * WaitingForCourier status. The new order is added to the active orders list,
+ * and the input fields are cleared.
+ *
+ * @subsection couriers_tab Couriers — Courier Management
+ *
+ * The Couriers tab allows the user to add a courier by entering a name and
+ * selecting Add courier. Each courier receives a unique ID. The list shows
+ * the courier ID, name, transport type, and availability state: Available
+ * or Busy.
+ *
+ * A courier is considered Busy while they have an order that has not been
+ * delivered. Availability is determined automatically by the application.
+ *
+ * @subsection assignment_tab Assignment/status — Assignment and Tracking
+ *
+ * The Assignment/status tab is used to assign couriers and track active
+ * deliveries. The user selects an order waiting for a courier and an
+ * available courier, then selects Assign courier.
+ *
+ * If the assignment is valid, the courier is assigned to the order and
+ * becomes Busy. The order status changes to CourierAssigned. The assigned
+ * order and the busy courier are no longer shown in the lists of items
+ * available for assignment.
+ *
+ * The user can then advance the order through the remaining statuses:
+ * InTransit and Delivered. The application does not allow a status to skip
+ * the required workflow steps.
+ *
+ * @subsection delivered_tab Delivered — Completed Orders
+ *
+ * The Delivered tab displays orders whose status is Delivered. When an order
+ * is completed, it is removed from the active orders list and appears in the
+ * completed orders list. The order information remains stored in the
+ * application, and the courier becomes Available again.
+ *
+ * @section storage Data Storage
+ *
+ * Application data is stored in text files in the project's data directory:
+ *
+ * - data/user_data.txt — the user's personal data.
+ * - data/demo_session.txt — the editable data for the current demo profile.
+ * - data/demo_data.txt — the original demo data used to initialize or restore
+ *   the demo profile.
+ *
+ * The My data control switches to the personal profile. Demo data switches
+ * to the demo profile. Delete data clears the currently active profile.
+ *
+ * The Storage class writes data in the DELIVERY_DATA_V2 format and can also
+ * read files in the older DELIVERY_DATA_V1 format. In V1 files, courier
+ * transport types default to Bicycle.
+ *
+ * @section gui Graphical User Interface
+ *
+ * The graphical user interface is implemented with FLTK 1.4.5. The main
+ * window provides four tabs for managing orders, managing couriers,
+ * assigning couriers and updating delivery statuses, and viewing completed
+ * orders.
+ *
+ * @section testing Testing
+ *
+ * GoogleTest 1.15.2 is used for automated testing. Tests can be run from the
+ * project root after the project has been configured and built:
+ *
+ * @code
+ * ctest --test-dir build --output-on-failure
+ * @endcode
+ *
+ * @section build Building the Project
+ *
+ * The project uses CMake for configuration and building. The supported
+ * build environment described by the project is Windows 10 or Windows 11
+ * with MinGW-w64 and CMake. An internet connection is required during the
+ * first configuration to download the required libraries, including FLTK
+ * and GoogleTest.
+ *
+ * Run the following commands from the project root:
+ *
+ * @code
+ * cmake -S . -B build -G "MinGW Makefiles"
+ * cmake --build build
+ * @endcode
+ *
+ * After a successful build, run the application with:
+ *
+ * @code
+ * .\\DeliveryManagement.exe
+ * @endcode
+ *
+ * The project documentation is generated with Doxygen.
+ */
